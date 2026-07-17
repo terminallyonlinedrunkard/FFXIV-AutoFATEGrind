@@ -1,3 +1,4 @@
+using AutoFateGrind.Core.Tasks;
 using clib.Utils;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Enums;
@@ -11,10 +12,10 @@ internal static class FateBlacklist
 {
     private static readonly Dictionary<BlacklistedFate, string> nameCache = new();
 
-    public static bool Contains(Configuration cfg, PublicEvent f)
+    public static bool Contains(PublicEvent f)
     {
-        if (cfg.BlacklistedFateIds.Contains(f.Id)) return true;
-        if (cfg.BlacklistedTypeIds.TryGetValue((int)f.FateType, out var set) && set.Contains(f.Id)) return true;
+        if (RunContext.BlacklistedFateIds.Contains(f.Id)) return true;
+        if (RunContext.BlacklistedTypeIds.TryGetValue((int)f.FateType, out var set) && set.Contains(f.Id)) return true;
         return false;
     }
 

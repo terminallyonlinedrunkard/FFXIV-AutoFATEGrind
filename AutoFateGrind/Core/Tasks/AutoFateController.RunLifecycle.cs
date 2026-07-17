@@ -10,6 +10,10 @@ internal sealed partial class AutoFateController
     private void EndRun(AutoFateSession? s)
     {
         FinalizeRun(s);
+        // Clear per-run overrides at the true terminal. Guarded so a stale end (a newer run already
+        // replaced the session) does not wipe the live run's snapshot. FinalizeRun above still reads the
+        // effective mode before this runs.
+        if (s == session) RunContext.End();
         Phase = AutoPhase.Idle;
         MaybeRunAfterAction(s);
     }
@@ -61,7 +65,7 @@ internal sealed partial class AutoFateController
                 EndLevel = s.CurrentLevel,
                 JobId = s.JobId,
                 JobAbbr = s.JobAbbr,
-                ModeName = Plugin.Cfg.ActiveMode.DisplayName,
+                ModeName = RunContext.ActiveMode.DisplayName,
                 ZoneNames = activeZones.Select(z => z.Name).ToList(),
             };
             Plugin.Instance.History.Append(record);

@@ -28,7 +28,7 @@ internal static class FateScanner
 
         if (forcedReturnId is { } returnId
             && PublicEvent.GetFateById(returnId) is { Progress: < 100 } ret
-            && !FateBlacklist.Contains(cfg, ret)
+            && !FateBlacklist.Contains(ret)
             && (sessionBlacklist is null || !sessionBlacklist.Contains(ret.Id)))
         {
             return ret;
@@ -42,7 +42,7 @@ internal static class FateScanner
     {
         var awaitsNpcStart = AwaitsNpcStart(f);
         if (f.State != FateState.Running && !awaitsNpcStart) return false;
-        if (FateBlacklist.Contains(cfg, f)) return false;
+        if (FateBlacklist.Contains(f)) return false;
         if (sessionBlacklist is not null && sessionBlacklist.Contains(f.Id)) return false;
         if (cfg.SkippedFateRules.Contains((int)f.Rule)) return false;
         if (!awaitsNpcStart && f.TimeRemaining < cfg.MinTimeRemainingSec) return false;
