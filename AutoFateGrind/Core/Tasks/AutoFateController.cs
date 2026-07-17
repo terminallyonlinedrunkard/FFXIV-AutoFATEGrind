@@ -86,13 +86,21 @@ internal sealed partial class AutoFateController
     public void Stop()
     {
         var ending = session;
-        Svc.Automation.Stop();
-        FinalizeRun(ending);
-        session = null;
-        activeZones = [];
-        RunContext.End();
-        Phase = AutoPhase.Idle;
-        if (ending is not null) Diag("Stop requested; session cleared.");
+        try
+        {
+            Svc.Automation.Stop();
+        }
+        finally
+        {
+            // Always clear run state, even if the automation task's cancellation threw, so a fault cannot
+            // leave the run-override snapshot armed while idle.
+            FinalizeRun(ending);
+            session = null;
+            activeZones = [];
+            RunContext.End();
+            Phase = AutoPhase.Idle;
+            if (ending is not null) Diag("Stop requested; session cleared.");
+        }
     }
 
     // IPC entry: start a run with per-run overrides. A null argument falls back to the saved config for
