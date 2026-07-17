@@ -1,6 +1,7 @@
 using AutoFateGrind.Core;
 using AutoFateGrind.Core.Debug;
 using AutoFateGrind.Core.Game.Watchers;
+using AutoFateGrind.Core.Ipc;
 using AutoFateGrind.Core.Stats;
 using AutoFateGrind.Core.Tasks;
 using AutoFateGrind.Windows;
@@ -54,6 +55,7 @@ public sealed class Plugin : IDalamudPlugin
         Cfg = Configuration;
         History = new RunHistory();
         Controller = new AutoFateController();
+        AutoFateIpcProvider.Register();
         gmAlertWatcher = new GmAlertWatcher();
         partyInviteWatcher = new PartyInviteWatcher();
 
