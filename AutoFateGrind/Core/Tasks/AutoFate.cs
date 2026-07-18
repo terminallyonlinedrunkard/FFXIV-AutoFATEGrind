@@ -47,6 +47,8 @@ public sealed partial class AutoFate(IReadOnlyList<ZoneInfo> zones, AutoFateSess
     private const int   RaiseWaitMs = 30_000;
     private const int   ReleaseTransitionWaitMs = 60_000;
     private const int   IdleScansBeforeSwap = 30;
+    // Periodic zone rotation: advance after this many completed FATEs in the current zone.
+    private const int   FatesPerZoneRotation = 5;
     private const int   MidPathRetargetIntervalMs = 1_500;
     // Retarget hysteresis: stops Progress ticks (ranked above Distance) from flip-flopping the target.
     private const float RetargetDistanceMarginMeters = 15f;
@@ -200,6 +202,9 @@ public sealed partial class AutoFate(IReadOnlyList<ZoneInfo> zones, AutoFateSess
                     {
                         Status = $"Waiting for FATEs in {zone.Name} (no other reachable zone)";
                         Diag("No other reachable zone to rotate to; continuing to wait here");
+                        // Nowhere to rotate to; clear the per-zone counter so a periodic-rotation trigger
+                        // doesn't re-enter SwapZone every tick and stall grinding here.
+                        session.FatesSinceZoneSwap = 0;
                     }
                     idleScans = 0;
                     break;
@@ -361,6 +366,12 @@ public sealed partial class AutoFate(IReadOnlyList<ZoneInfo> zones, AutoFateSess
         var player = Svc.Objects.LocalPlayer;
         if (player is null) return GrindState.Idle;
 
+        // Periodic rotation: after enough FATEs in this zone, move on even if eligible FATEs remain. Placed
+        // after the engage/expiry/follow-up/return checks so it never interrupts an active FATE, and before
+        // the FATE search so it can fire while FATEs are still available.
+        if (Plugin.Cfg.SwapZonesEveryFiveFates && zones.Count > 1 && session.FatesSinceZoneSwap >= FatesPerZoneRotation)
+            return GrindState.SwapZone;
+
         if (FateScanner.PickNext(Plugin.Cfg, player.Position, sessionStuckFateIds, returnToFateId) is not null)
             return GrindState.BetweenFates;
 
@@ -414,6 +425,8 @@ public sealed partial class AutoFate(IReadOnlyList<ZoneInfo> zones, AutoFateSess
             lastStuckFateId = null;
             consecutiveStuckRetries = 0;
             lastTeleportedFateId = null;
+            // Reset on every real zone change (rotation, empty-swap, and teleport-escalation all land here).
+            session.FatesSinceZoneSwap = 0;
             return true;
         }
         return false;

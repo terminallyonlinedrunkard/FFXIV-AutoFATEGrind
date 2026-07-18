@@ -89,6 +89,8 @@ public sealed class AutoFateSession
     public bool PendingRepair;
     public ZoneInfo? PendingRepairFromZone;
     public int FatesSinceLastBreak;
+    // Completed FATEs in the current zone since the last zone swap; drives periodic zone rotation.
+    public int FatesSinceZoneSwap;
     public bool PendingHumanize;
     public ZoneInfo? PendingHumanizeFromZone;
 

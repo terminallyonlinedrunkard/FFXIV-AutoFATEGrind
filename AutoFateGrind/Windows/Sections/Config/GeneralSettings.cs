@@ -41,6 +41,12 @@ internal static class GeneralSettings
             () => SettingsControls.DrawToggle(cfg, () => cfg.SwapZonesWhenEmpty, v => cfg.SwapZonesWhenEmpty = v, "##gen_swap"),
             SettingsRow.ToggleHeight);
 
+        SettingsRow.Draw("Swap zones every 5 FATEs",
+            "Rotate to the next selected zone after every 5 completed FATEs, even if the current zone still has FATEs. Works alongside \"Swap zones when empty\" and needs more than one zone selected.",
+            SettingsControls.ToggleWidth,
+            () => SettingsControls.DrawToggle(cfg, () => cfg.SwapZonesEveryFiveFates, v => cfg.SwapZonesEveryFiveFates = v, "##gen_swap5"),
+            SettingsRow.ToggleHeight);
+
         SettingsRow.Draw("Auto-resume on fault",
             "If the grind hits an unrecoverable error and stops, automatically restart it (up to 3 times in 5 minutes) instead of ending the run. Leave off if you want faults to surface.",
             SettingsControls.ToggleWidth,

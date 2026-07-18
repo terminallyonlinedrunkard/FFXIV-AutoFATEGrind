@@ -217,6 +217,7 @@ public sealed partial class AutoFate
         {
             session.CompletedCount++;
             session.FatesSinceLastBreak++;
+            session.FatesSinceZoneSwap++;
             zone.CompletedThisRun++;
             await SettleGemstoneReward();
             session.UpdateExp();

@@ -38,6 +38,8 @@ public sealed class Configuration : IPluginConfiguration
     public int MaxProgressPct { get; set; } = 90;
 
     public bool SwapZonesWhenEmpty { get; set; } = true;
+    // Independent of SwapZonesWhenEmpty; rotates to the next selected zone every few FATEs.
+    public bool SwapZonesEveryFiveFates { get; set; } = false;
     public bool ShowLivePopout { get; set; } = false;
 
     // Auto-restart on fault, bounded by MaxConsecutiveStateErrors.
