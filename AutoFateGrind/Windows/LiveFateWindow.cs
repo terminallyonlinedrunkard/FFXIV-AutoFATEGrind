@@ -61,6 +61,17 @@ public sealed class LiveFateWindow : Window, IDisposable
             ImGui.TextUnformatted("ENGAGING");
         ImGui.SetWindowFontScale(1.0f);
 
+        // The FATE in progress is filtered out of the "Up Next" list below, so this is the only place to
+        // blacklist it. Blacklisting does not abandon the current FATE; it stops it being picked in future.
+        var banSize = ImGui.GetFrameHeight();
+        ImGui.SameLine(ImGui.GetContentRegionAvail().X + ImGui.GetCursorPosX() - banSize);
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        using (ImRaii.PushColor(ImGuiCol.Text, Styling.AccentRose))
+            if (ImGui.SmallButton(FontAwesomeIcon.Ban.ToIconString() + $"##ban_active_{fate.Id}"))
+                Core.Game.Fates.FateBlacklist.ToggleId(Plugin.Cfg, fate);
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Blacklist this FATE for this character (skipped in future). You'll still finish the one in progress.");
+
         ImGui.SetWindowFontScale(1.10f);
         using (ImRaii.PushColor(ImGuiCol.Text, Styling.TextStrong))
             ImGui.TextUnformatted($"L{fate.Level}   {fate.Name}");
